@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hello, Merry Christmas!</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #fdf6e3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        text-align: center;
+    }
+
+    .container {
+        max-width: 90%;
+        position: relative;
+    }
+
+    h1 {
+        font-size: 42px;
+        margin-bottom: 20px;
+    }
+
+    p {
+        font-size: 28px;
+    }
+
+    .button-container {
+        margin-top: 30px;
+        position: relative;
+        display: inline-block;
+    }
+
+    button {
+        padding: 18px 30px;
+        font-size: 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .green {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .red {
+        background-color: #f44336;
+        color: white;
+        position: relative;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* Circle highlight around sure button */
+    .highlight {
+        position: absolute;
+        border: 4px solid #FFD700;
+        border-radius: 50%;
+        padding: 10px;
+        pointer-events: none;
+        box-sizing: content-box;
+        z-index: 0;
+        transition: all 0.3s ease;
+    }
+
+    #reaction {
+        font-size: 60px;
+        margin-top: 40px;
+        height: 70px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="step1">
+        <h1>Hello, Merry Christmas! 🎄</h1>
+        <button class="green" onclick="goStep2()">Merry Christmas</button>
+    </div>
+
+    <div id="step2" class="hidden">
+        <h1>mamamasko po! 🎅</h1>
+
+        <div class="button-container">
+            <button id="sureBtn" class="green" onclick="finish()">sure</button>
+            <button id="nextBtn" class="red" onclick="moveNext()">next time nalang</button>
+            <div id="highlight" class="highlight hidden"></div>
+        </div>
+
+        <div id="reaction"></div>
+    </div>
+
+    <div id="final" class="hidden">
+        <h1>
+            Send it to Phey's maya:
+        </h1>
+
+        <p>
+            name: Juvy Balios<br>
+            # : 09126548047<br>
+            username: pheyyi
+        </p>
+
+        <p>
+            For other option message Phey.
+        </p>
+
+        <p>
+            💚 Thank you! Merry Christmas and  
+            Advance Happy New ❤️🎁
+        </p>
+    </div>
+
+</div>
+
+<script>
+let clickCount = 0;
+let sureSize = 1;
+
+function goStep2() {
+    document.getElementById("step1").classList.add("hidden");
+    document.getElementById("step2").classList.remove("hidden");
+    highlightSure();
+}
+
+function finish() {
+    document.getElementById("step2").classList.add("hidden");
+    document.getElementById("final").classList.remove("hidden");
+}
+
+function highlightSure(targetBtn) {
+    const highlight = document.getElementById("highlight");
+    const btn = targetBtn || document.getElementById("sureBtn");
+    highlight.style.width = btn.offsetWidth + 20 + "px";
+    highlight.style.height = btn.offsetHeight + 20 + "px";
+    highlight.style.top = (btn.offsetTop - 10) + "px";
+    highlight.style.left = (btn.offsetLeft - 10) + "px";
+    highlight.classList.remove("hidden");
+}
+
+function moveNext() {
+    clickCount++;
+    const nextBtn = document.getElementById("nextBtn");
+    const sureBtn = document.getElementById("sureBtn");
+    const reaction = document.getElementById("reaction");
+
+    // Reaction text sequence
+    const reactions = ["???", "🤨🧐", "CLICK SURE !!", "😎😎😎", "😆😆😆", "😜😜😜", "🎉🎉🎉"];
+    reaction.innerText = reactions[Math.min(clickCount - 1, reactions.length - 1)];
+
+    // Fun random positions for red button, but avoid text overlap
+    const positions = [
+        {top: "-80px", left: "120px"},
+        {top: "-50px", left: "-120px"},
+        {top: "80px", left: "100px"},
+        {top: "50px", left: "-100px"},
+        {top: "0px", left: "150px"},
+        {top: "70px", left: "-150px"},
+        {top: "-70px", left: "0px"}
+    ];
+
+    if (clickCount <= positions.length) {
+        const pos = positions[clickCount - 1];
+        nextBtn.style.top = pos.top;
+        nextBtn.style.left = pos.left;
+    }
+
+    // Grow sure button on some clicks
+    if (clickCount === 2 || clickCount === 3) {
+        sureSize += 0.2;
+        sureBtn.style.transform = `scale(${sureSize})`;
+    }
+
+    // On last click, hide red button and add another green button
+    if (clickCount >= positions.length) {
+        nextBtn.classList.add("hidden");
+
+        const newSure = document.createElement("button");
+        newSure.innerText = "sure";
+        newSure.className = "green";
+        newSure.onclick = finish;
+
+        document.querySelector(".button-container").appendChild(newSure);
+
+        // Highlight the new button too
+        highlightSure(newSure);
+    }
+
+    highlightSure(); // always keep sure button highlighted
+}
+</script>
+
+</body>
+</html>
